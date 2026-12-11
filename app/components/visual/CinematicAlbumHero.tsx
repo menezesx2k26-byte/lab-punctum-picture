@@ -15,7 +15,7 @@ export function CinematicAlbumHero({ album }: { album: PublicAlbum }) {
       {album.subtitle ? <p className="cinema-description">{album.subtitle}</p> : null}
       <span className="cinema-note">{album.images.length} fotografias{album.location ? ` · ${album.location}` : ""}</span>
     </div>
-    {source ? <div className="cinema-photographs" aria-label="Capa do ensaio">
+    {source ? <div className="cinema-photographs" role="group" aria-label="Capa do ensaio">
       {supporting.map((image, index) => <CollagePrint key={image.id} image={{ src: image.url, alt: image.altText || "", width: image.width || 1200, height: image.height || 1600 }} decorative className={`cinema-satellite cinema-satellite-${index + 1}`} sizes="(max-width: 899px) 30vw, 20vw" />)}
       <CollagePrint image={{ src: source, alt: cover?.altText || `Capa do ensaio ${album.title}`, width: cover?.width || 1600, height: cover?.height || 1200 }} className="cinema-focus" priority sizes="100vw" />
     </div> : null}

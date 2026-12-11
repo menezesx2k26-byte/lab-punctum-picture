@@ -25,7 +25,7 @@ export function CinematicCollageHero({ copy, section, hero, images }: {
         <h1 id="hero-title"><span>{copy.title}</span><em>{copy.accent}</em></h1>
         <p className="cinema-description">{copy.body}</p>
       </div>
-      <div className="cinema-photographs" aria-label="Fotografia de abertura">
+      <div className="cinema-photographs" role="group" aria-label="Fotografia de abertura">
         {supporting.map((image, index) => <CollagePrint key={image.id} image={{ ...image, width: 640, height: 900 }} caption={image.albumTitle} decorative className={`cinema-satellite cinema-satellite-${index + 1}`} sizes="(max-width: 899px) 30vw, 20vw" />)}
         <CollagePrint image={hero} className="cinema-focus" priority sizes="100vw" />
       </div>

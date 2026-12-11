@@ -20,11 +20,14 @@ test('disposable Chromium uses actual 200 percent browser zoom with no pinch or 
     assert.equal(evidence.zoom,2);
     assert.equal(evidence.visualScale,1,'pinch scaling must remain unchanged');
     assert.equal(evidence.outerWidth,1280);
-    assert.ok(Math.abs(evidence.cssWidth-640)<=1);
+    // Windows includes a non-client window frame in outerWidth. Compare the
+    // actual native content viewport with CSS layout at independently read zoom.
+    assert.ok(Math.abs(evidence.cssWidth*evidence.zoom-evidence.nativeWidth)<=1);
+    assert.ok(evidence.nativeWidth<=evidence.outerWidth && evidence.nativeWidth>=evidence.outerWidth-32);
     assert.equal(evidence.innerWidth,evidence.cssWidth);
     assert.ok(evidence.scrollWidth<=evidence.innerWidth);
     const screenshot=await captureZoomViewport(page);
-    assert.equal(screenshot.readUInt32BE(16),1280,'capture must include the full native viewport, not its CSS-sized top-left crop');
+    assert.equal(screenshot.readUInt32BE(16),evidence.nativeWidth,'capture must include the full native viewport, not its CSS-sized top-left crop');
     assert.ok(screenshot.readUInt32BE(20)>800);
   } finally {
     await context?.close();

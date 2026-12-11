@@ -533,11 +533,12 @@ try {
     assert.equal(sample.zoom,2,'actual browser zoom must be 200 percent');
     assert.equal(sample.visualScale,1,'pinch scale must remain unchanged');
     assert.equal(sample.outerWidth,1280);
-    assert.ok(Math.abs(sample.cssWidth-640)<=1);
+    assert.ok(Math.abs(sample.cssWidth*sample.zoom-sample.nativeWidth)<=1);
+    assert.ok(sample.nativeWidth<=sample.outerWidth && sample.nativeWidth>=sample.outerWidth-32);
     await noHorizontalOverflow(zoomPage);
     const capture=await captureZoomViewport(zoomPage);
     sample.screenshotPixels={width:capture.readUInt32BE(16),height:capture.readUInt32BE(20)};
-    assert.equal(sample.screenshotPixels.width,sample.outerWidth,'zoom screenshot must include the whole native viewport');
+    assert.equal(sample.screenshotPixels.width,sample.nativeWidth,'zoom screenshot must include the whole native viewport');
     await writeFile(join(reportDirectory,'zoom-200-'+label+'.png'),capture);
     report.screenshotModes['zoom-200-'+label+'.png']='nativeViewport';
   };

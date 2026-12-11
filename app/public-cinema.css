@@ -50,7 +50,7 @@
   & .site-nav .nav-cta { background: var(--collage-yellow); color: var(--collage-ink); border: 0; padding: .65rem 1rem; box-shadow: 3px 3px 0 var(--collage-ink); transform: rotate(-2deg); }
   & .site-nav .nav-client-cta { border-bottom: 1px solid currentColor; }
   & .site-footer { background: var(--color-background); color: var(--color-foreground); padding: 4rem var(--cinema-edge) 7rem; }
-  & .site-footer :is(a,p,span) { color: inherit; }
+  & .site-footer :is(a,p,span) { color: var(--color-foreground); }
   & .footer-wordmark { font-size: clamp(2rem,4vw,4rem); }
   & .text-link, & .quiet-link { font-size: 1rem; min-height: 48px; }
   & .eyebrow { font-size: .8rem; line-height: 1.5; letter-spacing: .09em; text-transform: uppercase; }
@@ -74,7 +74,9 @@
   & .cinema-satellite-2 { left: 84%; top: 4%; transform: rotate(14deg); }
   & .cinema-satellite-3 { left: 49%; top: 64%; transform: rotate(-8deg); }
   & .cinema-satellite-4 { left: 81%; top: 71%; transform: rotate(12deg); height: 23%; }
-  & .cinema-navigation { position: absolute; bottom: 2rem; left: var(--cinema-edge); right: var(--cinema-edge); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  & .cinema-navigation { position: absolute; bottom: 5rem; left: var(--cinema-edge); right: var(--cinema-edge); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  & .motion-preference-bar { position: fixed; inset: auto auto 1rem 1rem; width: max-content; max-width: calc(100% - 6rem); margin: 0; padding: 0; display: block; pointer-events: none; z-index: 30; }
+  & .motion-preference-bar .motion-control { pointer-events: auto; }
   & .cinema-navigation a { display: inline-flex; gap: 1.3rem; align-items: center; min-height: 48px; font-size: .9rem; }
   & .cinema-skip { background: var(--color-background); color: var(--color-foreground); padding: .6rem 1rem; }
   & .cinema-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; background: var(--color-background); color: var(--color-foreground); padding: .3rem .3rem .3rem 1rem; }
@@ -147,8 +149,8 @@
 /* Only a sufficiently spacious, enhanced scene pins. All fallbacks are normal flow. */
 @media (min-width: 900px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
   .site-shell[data-public-experience="collage-cinema"][data-theme-preset="colagem-autoral"][data-theme-palette] {
-    & .cinema-scene[data-motion="ready"]:not(.cinema-no-cover):not([data-text-overflow="true"]) { height: 190svh; }
-    & .cinema-scene[data-motion="ready"]:not(.cinema-no-cover):not([data-text-overflow="true"]) .cinema-stage { position: sticky; top: 0; height: calc(100svh - 100px); min-height: 0; }
+    &:not([data-theme-motion="none"]) .cinema-scene:not([data-motion="reduced"]):not(.cinema-no-cover):not([data-text-overflow="true"]) { height: 190svh; }
+    &:not([data-theme-motion="none"]) .cinema-scene:not([data-motion="reduced"]):not(.cinema-no-cover):not([data-text-overflow="true"]) .cinema-stage { position: sticky; top: 0; height: calc(100svh - 100px); min-height: 0; }
     & .cinema-scene[data-motion="ready"]:not(.cinema-no-cover):not([data-text-overflow="true"]) .cinema-copy { opacity: clamp(0,calc(1 - var(--scene-progress)*1.8),1); transform: translateY(calc(var(--scene-progress)*-40px)); }
     & .cinema-scene[data-motion="ready"]:not([data-text-overflow="true"]) .cinema-focus {
       left: calc(65% - 65%*var(--scene-progress)); top: calc(17% - 17%*var(--scene-progress));

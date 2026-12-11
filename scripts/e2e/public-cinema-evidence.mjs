@@ -7,6 +7,9 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
   assert.match(origin, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
   await mkdir(outputDir, { recursive: true });
   const evidence = { routes: [], scenes: [], contact: [], motion: [], metrics: [], scope: "local synthetic fixture only" };
+  const pageErrors = [];
+  const onPageError = error => pageErrors.push(error.message);
+  page.on("pageerror", onPageError);
   await page.addInitScript(() => {
     window.__cinemaMetrics = { cls: 0, lcp: 0 };
     new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cinemaMetrics.cls += e.value; }).observe({ type: "layout-shift", buffered: true });
@@ -34,11 +37,18 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(origin + "/", { waitUntil: "networkidle" });
+  const primaryAction = page.locator(".cinema-cta");
+  assert.ok(await primaryAction.evaluate(el => { const rect = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)); }), "home CTA is not covered by an overlay");
+  await primaryAction.click();
+  await page.waitForURL(origin + "/portfolio");
   for (const path of ["/", `/ensaios/${albumSlug}`]) {
     await page.goto(origin + path, { waitUntil: "networkidle" });
     const scene = page.locator(".cinema-scene").first();
     await scene.waitFor({ state: "visible" });
     assert.ok(await scene.locator(".cinema-navigation").evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), `opening actions visible without scrolling: ${path}`);
+    const metrics = await page.evaluate(() => window.__cinemaMetrics);
+    assert.ok(metrics.cls <= .1, `initial scene CLS ${metrics.cls}: ${path}`);
     for (const [label, fraction] of [["start", 0], ["middle", .5], ["end", 1]]) {
       await scene.evaluate((el, fraction) => {
         const top = el.getBoundingClientRect().top + scrollY;
@@ -55,6 +65,14 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
     assert.equal(await scene.locator(".cinema-stage").evaluate(el => getComputedStyle(el).position), "relative");
     await page.getByRole("button", { name: "Ativar movimento", exact: true }).click();
   }
+  await page.goto(origin + `/ensaios/${albumSlug}`, { waitUntil: "networkidle" });
+  const coverSrc = await page.locator(".cinema-focus img").getAttribute("src");
+  const coverUrl = new URL(coverSrc, origin).href;
+  await page.route(coverUrl, route => route.abort());
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator(".cinema-focus.cinema-print-unavailable").waitFor();
+  assert.ok(await page.locator("h1").isVisible(), "image failure retains the album heading");
+  await page.unroute(coverUrl);
   await page.goto(origin + "/contato", { waitUntil: "networkidle" });
   await page.getByLabel("Nome", { exact: true }).fill("Pessoa de teste");
   await page.getByLabel("Conte um pouco da sua ideia", { exact: true }).fill("Mensagem fictícia para verificar o formulário local.");
@@ -94,5 +112,17 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(origin + "/", { waitUntil: "networkidle" });
   assert.ok(await page.getByRole("button", { name: "Movimento reduzido pelo dispositivo", exact: true }).isDisabled());
+  const noScript = await page.context().browser().newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+  try {
+    const reader = await noScript.newPage();
+    for (const path of ["/", `/ensaios/${albumSlug}`]) {
+      const response = await reader.goto(origin + path, { waitUntil: "domcontentloaded" });
+      assert.equal(response.status(), 200);
+      assert.ok(await reader.locator("h1").isVisible(), `initial HTML heading without JavaScript: ${path}`);
+      assert.ok(await reader.locator(".cinema-navigation a").first().isVisible());
+    }
+  } finally { await noScript.close(); }
+  assert.deepEqual(pageErrors, [], "no unhandled errors in public presentation");
+  page.off("pageerror", onPageError);
   await writeFile(join(outputDir, "public-cinema.json"), JSON.stringify(evidence, null, 2));
 }

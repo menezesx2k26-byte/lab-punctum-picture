@@ -12,5 +12,6 @@ export function CinematicScene({ children, className = "", label }: {
   const scene = useSceneProgress();
   return <section ref={scene} className={`cinema-scene ${className}`} aria-label={label}>
     <div className="cinema-stage">{children}</div>
+    <noscript><style>{'.site-shell[data-public-experience="collage-cinema"] .cinema-scene{height:auto!important}.site-shell[data-public-experience="collage-cinema"] .cinema-stage{position:relative!important;height:auto!important}'}</style></noscript>
   </section>;
 }
