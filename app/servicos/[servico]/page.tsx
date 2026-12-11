@@ -49,7 +49,7 @@ export default async function ServicePage({ params }: PageProps) {
   });
 
   return (
-    <SiteThemeRoot config={config}>
+    <SiteThemeRoot config={config} presentation="collage-cinema">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

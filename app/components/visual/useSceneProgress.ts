@@ -42,8 +42,8 @@ export function useSceneProgress() {
         const tall = String(stage.scrollHeight > innerHeight - 24);
         if (scene.dataset.tall !== tall) scene.dataset.tall = tall;
       }
-      const title = scene.querySelector<HTMLElement>(".lens-title");
-      const navigation = scene.querySelector<HTMLElement>(".lens-navigation");
+      const title = scene.querySelector<HTMLElement>(".lens-title, .cinema-copy");
+      const navigation = scene.querySelector<HTMLElement>(".lens-navigation, .cinema-navigation");
       if (title && navigation) {
         // Normal short desktop windows must retain the lens. The former 55%
         // budget incorrectly counted side-by-side content as a vertical stack.
@@ -56,9 +56,9 @@ export function useSceneProgress() {
     const requestFit = () => { if (!fitFrame) fitFrame = requestAnimationFrame(checkFit); };
     const fit = new ResizeObserver(requestFit);
     if (stage) fit.observe(stage);
-    const title = scene.querySelector(".lens-title");
+    const title = scene.querySelector(".lens-title, .cinema-copy");
     if (title) fit.observe(title);
-    const navigation = scene.querySelector(".lens-navigation");
+    const navigation = scene.querySelector(".lens-navigation, .cinema-navigation");
     if (navigation) fit.observe(navigation);
     addEventListener("scroll", request, {passive:true});
     addEventListener("resize", requestFit);

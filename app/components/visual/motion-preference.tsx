@@ -32,6 +32,11 @@ export function useReducedMotion() {
   const preference = useSyncExternalStore(subscribeMotion, motionPreference, () => "full");
   return useStudioMotion() === "none" || preference !== "full";
 }
+/** CSS-only page entrances share the same visitor preference as scroll scenes. */
+export function PublicMotionContent({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
+  return <div className="public-motion-content" data-public-motion={reduced ? "reduced" : "full"}>{children}</div>;
+}
 export function MotionControl() {
   const preference = useSyncExternalStore(subscribeMotion, motionPreference, () => "full");
   const disabledByStudio = useStudioMotion() === "none";

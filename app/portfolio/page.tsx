@@ -31,7 +31,7 @@ export default async function PortfolioPage() {
   const { site, config } = experience;
   const copy = config.editorial.portfolio;
   return (
-    <SiteThemeRoot config={config}>
+    <SiteThemeRoot config={config} presentation="collage-cinema">
       <SiteHeader dark site={site} editorial={config.editorial} />
       <main id="conteudo">
         <header className="portfolio-hero portfolio-index-hero">

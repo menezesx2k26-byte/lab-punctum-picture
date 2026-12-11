@@ -1,4 +1,5 @@
 import { LensHero } from "../../components/visual/LensHero";
+import { CinematicCollageHero } from "../../components/visual/CinematicCollageHero";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
@@ -12,11 +13,13 @@ export function HomeHeroSection({
   section,
   images = [],
   mediaAudience,
+  visualIdentity,
 }: {
   copy: EditorialConfig["home"]["hero"];
   section: HomeSectionConfig;
   images?: readonly CarouselImage[];
   mediaAudience?: "public" | "admin";
+  visualIdentity?: string;
 }) {
   const hero = resolveConfiguredHeroVisual(
     section.type === "hero" ? section.heroMedia : null,
@@ -35,7 +38,9 @@ export function HomeHeroSection({
     const lensHero = !section.heroMedia && !section.appearance.backgroundImageId
       ? getPublicVisualAsset("cinematicHero")
       : hero;
-    return <LensHero hero={lensHero} copy={copy} section={section} />;
+    return visualIdentity === "colagem-autoral"
+      ? <CinematicCollageHero hero={lensHero} copy={copy} section={section} images={images} />
+      : <LensHero hero={lensHero} copy={copy} section={section} />;
   }
 
   if (variant === "fullscreen") {

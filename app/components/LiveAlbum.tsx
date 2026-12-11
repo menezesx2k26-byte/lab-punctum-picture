@@ -4,19 +4,21 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import type { PublicAlbum } from "../../shared/public-content";
 import type { EditorialConfig } from "../../shared/config";
 import { albumArtworkSource } from "../lib/album-artwork";
+import { CinematicAlbumHero } from "./visual/CinematicAlbumHero";
 
-export function LiveAlbum({ album, editorial, brandName }: {
+export function LiveAlbum({ album, editorial, brandName, presentation = "default" }: {
   album: PublicAlbum; editorial: EditorialConfig["album"]; brandName: string;
+  presentation?: "default" | "collage-cinema";
 }) {
   const cover = album.images.find((image) => image.id === album.coverImageId);
   const source = albumArtworkSource(album);
   return <>
-    <header className="album-hero">
+    {presentation === "collage-cinema" ? <CinematicAlbumHero album={album} /> : <header className="album-hero">
       <div className="album-kicker"><p className="eyebrow">{album.categories.map((entry) => entry.name).join(" · ")}</p><span>{String(album.images.length).padStart(2, "0")} fotografias</span></div>
       <h1>{album.title}</h1>
       <div className="album-hero-bottom"><p>{album.subtitle}</p><a href="#sequencia" aria-label="Ver sequência de fotografias"><ArrowDown aria-hidden="true" size={22} /></a></div>
       {source ? <figure className="album-cover"><Image src={source} alt={cover?.altText || `Capa do ensaio ${album.title}`} width={cover?.width || 1600} height={cover?.height || 1200} priority unoptimized sizes="100vw" /></figure> : null}
-    </header>
+    </header>}
     <section className="section album-story" id="sequencia">
       <div className="section-inner">
         <div className="section-heading"><h2>{editorial.storyTitle}</h2><div><p>{album.description}</p>{album.location ? <p>{album.location}</p> : null}</div></div>

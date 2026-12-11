@@ -35,13 +35,14 @@ export default async function AlbumPage({ params }: PageProps) {
   if (!album) notFound();
 
   return (
-    <SiteThemeRoot config={experience.config}>
+    <SiteThemeRoot config={experience.config} presentation="collage-cinema">
       <SiteHeader site={experience.site} editorial={experience.config.editorial} />
       <main id="conteudo">
         <LiveAlbum
           album={album}
           editorial={experience.config.editorial.album}
           brandName={experience.site.brandName}
+          presentation={experience.config.identity.sourcePresetId === "colagem-autoral" ? "collage-cinema" : "default"}
         />
       </main>
       <SiteFooter site={experience.site} editorial={experience.config.editorial} />

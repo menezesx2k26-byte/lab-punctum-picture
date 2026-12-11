@@ -24,9 +24,8 @@ export function HomeExperience({
   carouselImages: CarouselImage[];
   mediaAudience?: "public" | "admin";
 }) {
-  return (
-    <SiteThemeRoot config={config} className="immersive-home" ambientCursor={false}>
-      <StudioMotionProvider intensity={config.theme.motion.intensity}>
+  const cinematic = config.identity.sourcePresetId === "colagem-autoral";
+  const content = <>
       <SiteHeader site={site} editorial={config.editorial} />
       <main id="conteudo">
         <HomeRenderer
@@ -38,8 +37,13 @@ export function HomeExperience({
         />
       </main>
       <SiteFooter site={site} editorial={config.editorial} />
-      <div className="motion-preference-bar"><MotionControl /></div>
-      </StudioMotionProvider>
+  </>;
+  return (
+    <SiteThemeRoot config={config} className="immersive-home" ambientCursor={false} presentation="collage-cinema">
+      {cinematic ? content : <StudioMotionProvider intensity={config.theme.motion.intensity}>
+        {content}
+        <div className="motion-preference-bar"><MotionControl /></div>
+      </StudioMotionProvider>}
     </SiteThemeRoot>
   );
 }
