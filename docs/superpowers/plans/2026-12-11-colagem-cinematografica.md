@@ -159,4 +159,6 @@ Executar 1 → 2 → 3 → 4 → 5 → 6. As páginas compartilham shell, tokens
 
 Rollback por reversão dos commits de apresentação e validação do build anterior; sem alteração de dados e sem troca de preset. Não aplicar configuração ou deploy enquanto o trabalho for apenas este plano.
 
-Status desta entrega: desenho e plano documentados a partir da prévia aprovada; implementação da aplicação e seus testes ainda não executados. Revisão independente do desenho concluída em 11/12/2026: nenhuma decisão importante pendente. Autorrevisão do plano conferiu cobertura de rotas, contratos dos componentes, preservação da paleta e testes para os cinco riscos listados.
+Status na elaboração: desenho e plano documentados a partir da prévia aprovada. Revisão independente do desenho concluída em 11/12/2026: nenhuma decisão importante pendente. Autorrevisão do plano conferiu cobertura de rotas, contratos dos componentes, preservação da paleta e testes para os cinco riscos listados.
+
+Execução em 11/12/2026: implementação e verificações locais concluídas, com prévia disponível e nenhuma publicação. O [relatório de entrega](../../visual-qa/2026-12-11-public-cinema.md) registra resultados, agrupamento dos commits e a ressalva aberta de LCP no emulador de imagens. As caixas acima preservam o roteiro original; o relatório registra a execução efetiva.
