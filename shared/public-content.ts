@@ -1,3 +1,13 @@
+import staticPhotoDimensions from "./static-photo-dimensions.json";
+
+function photoDimensions(width: number | null, height: number | null, originalKey: string | null) {
+  if (width && height && width > 0 && height > 0 && Number.isFinite(width) && Number.isFinite(height)) return { width, height };
+  const catalog: Record<string, { width: number; height: number }> = staticPhotoDimensions;
+  return originalKey && Object.prototype.hasOwnProperty.call(catalog, originalKey)
+    ? catalog[originalKey]
+    : { width: null, height: null };
+}
+
 export type PublicSiteSettings = {
   brandName: string;
   tagline: string;
@@ -45,11 +55,14 @@ export type PublicAlbumSummary = {
   seoDescription: string | null;
   coverImageId: string | null;
   coverUrl: string | null;
+  coverWidth?: number | null;
+  coverHeight?: number | null;
   ogImageUrl: string | null;
   categories: PublicCategory[];
 };
 
 export type PublicAlbumImage = {
+  storedDimensions?: { width: number | null; height: number | null };
   id: string;
   altText: string | null;
   width: number | null;
@@ -102,6 +115,9 @@ type PublicAlbumRow = {
   location: string | null;
   shootDate: string | null;
   coverImageId: string | null;
+  coverWidth: number | null;
+  coverHeight: number | null;
+  coverOriginalKey: string | null;
   featured: number;
   publishedAt: string | null;
   seoTitle: string | null;
@@ -114,6 +130,7 @@ type ArchiveImageRow = {
   altText: string | null;
   width: number | null;
   height: number | null;
+  originalKey: string;
   albumSlug: string;
   albumTitle: string;
   categoriesJson: string;
@@ -175,6 +192,7 @@ function parseCategories(value: string | undefined): PublicCategory[] {
 }
 
 function albumFromRow(row: PublicAlbumRow): PublicAlbumSummary {
+  const dimensions = photoDimensions(row.coverWidth, row.coverHeight, row.coverOriginalKey);
   return {
     id: row.id,
     slug: row.slug,
@@ -188,6 +206,8 @@ function albumFromRow(row: PublicAlbumRow): PublicAlbumSummary {
     seoTitle: row.seoTitle,
     seoDescription: row.seoDescription,
     coverImageId: row.coverImageId,
+    coverWidth: dimensions.width,
+    coverHeight: dimensions.height,
     coverUrl: row.coverImageId ? `/media/${row.coverImageId}/card` : null,
     ogImageUrl: row.coverImageId ? `/media/${row.coverImageId}/og` : null,
     categories: parseCategories(row.categoriesJson),
@@ -204,6 +224,9 @@ const PUBLIC_ALBUM_SELECT = `
     a.location,
     a.shoot_date AS shootDate,
     a.cover_image_id AS coverImageId,
+    cover.width AS coverWidth,
+    cover.height AS coverHeight,
+    cover.original_key AS coverOriginalKey,
     a.featured,
     a.published_at AS publishedAt,
     a.seo_title AS seoTitle,
@@ -224,7 +247,9 @@ const PUBLIC_ALBUM_SELECT = `
         ORDER BY category.sort_order, category.name
       ) ordered_categories
     ), '[]') AS categoriesJson
-  FROM albums a`;
+  FROM albums a
+  INNER JOIN images cover ON cover.id = a.cover_image_id
+    AND cover.album_id = a.id AND cover.status = 'ready' AND cover.deleted_at IS NULL`;
 
 export async function readPublicSiteSettings(
   db: D1Database,
@@ -276,13 +301,6 @@ export async function readPublishedAlbums(
   const where = [
     "a.status = 'published'",
     "a.deleted_at IS NULL",
-    `EXISTS (
-      SELECT 1 FROM images cover
-      WHERE cover.id = a.cover_image_id
-        AND cover.album_id = a.id
-        AND cover.status = 'ready'
-        AND cover.deleted_at IS NULL
-    )`,
   ];
   const bindings: Array<string | number> = [];
   let categoryJoin = "";
@@ -318,14 +336,7 @@ export async function readPublishedAlbum(
       `${PUBLIC_ALBUM_SELECT}
        WHERE a.slug = ?
          AND a.status = 'published'
-         AND a.deleted_at IS NULL
-         AND EXISTS (
-           SELECT 1 FROM images cover
-           WHERE cover.id = a.cover_image_id
-             AND cover.album_id = a.id
-             AND cover.status = 'ready'
-             AND cover.deleted_at IS NULL
-         )`,
+         AND a.deleted_at IS NULL`,
     )
     .bind(slug)
     .first<PublicAlbumRow>();
@@ -333,7 +344,7 @@ export async function readPublishedAlbum(
 
   const images = await db
     .prepare(
-      `SELECT id, alt_text AS altText, width, height, position
+      `SELECT id, alt_text AS altText, width, height, position, original_key AS originalKey
        FROM images
        WHERE album_id = ? AND status = 'ready' AND deleted_at IS NULL
        ORDER BY position, created_at`,
@@ -345,15 +356,24 @@ export async function readPublishedAlbum(
       width: number | null;
       height: number | null;
       position: number;
+      originalKey: string;
     }>();
 
   return {
     ...albumFromRow(row),
-    images: images.results.map((image) => ({
-      ...image,
-      url: `/media/${image.id}/gallery`,
-      thumbUrl: `/media/${image.id}/thumb`,
-    })),
+    images: images.results.map(({ originalKey, ...image }) => {
+      const dimensions = photoDimensions(image.width, image.height, originalKey);
+      const storedDimensions = dimensions.width !== image.width || dimensions.height !== image.height
+        ? { width: image.width, height: image.height }
+        : undefined;
+      return {
+        ...image,
+        ...dimensions,
+        ...(storedDimensions ? { storedDimensions } : {}),
+        url: `/media/${image.id}/gallery`,
+        thumbUrl: `/media/${image.id}/thumb`,
+      };
+    }),
   };
 }
 
@@ -363,6 +383,7 @@ const PUBLIC_ARCHIVE_SELECT = `
     image.alt_text AS altText,
     image.width,
     image.height,
+    image.original_key AS originalKey,
     album.slug AS albumSlug,
     album.title AS albumTitle,
     COALESCE((
@@ -388,8 +409,7 @@ function archiveImageFromRow(row: ArchiveImageRow): PublicArchiveImage {
   return {
     id: row.id,
     altText: row.altText,
-    width: row.width,
-    height: row.height,
+    ...photoDimensions(row.width, row.height, row.originalKey),
     albumSlug: row.albumSlug,
     albumTitle: row.albumTitle,
     categories: parseCategories(row.categoriesJson),

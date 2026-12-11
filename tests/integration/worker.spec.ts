@@ -642,7 +642,14 @@ describe("Worker Punctum Picture", () => {
       }>;
     };
     expect(body.albums).toHaveLength(13);
+    // The legacy seed has no dimensions. The checked-in original p009.jpg
+    // measures 1255 x 1673 and must retain that ratio in every public view.
+    const coverDimensions = { width: 1255, height: 1673 };
     const rites = body.albums.find((album) => album.slug === "ritos-de-luz");
+    expect(rites).toMatchObject({
+      coverWidth: coverDimensions.width,
+      coverHeight: coverDimensions.height,
+    });
     expect(rites?.categories.map((category) => category.slug)).toEqual([
       "documental",
     ]);
@@ -675,6 +682,9 @@ describe("Worker Punctum Picture", () => {
         seoTitle: "Fé documentada",
         seoDescription: "SEO dinâmico do ensaio publicado.",
         coverUrl: "/media/static-p009/card",
+        coverWidth: coverDimensions.width,
+        coverHeight: coverDimensions.height,
+        images: expect.arrayContaining([expect.objectContaining({ id: "static-p009", ...coverDimensions, storedDimensions: { width: null, height: null } })]),
       },
     });
 

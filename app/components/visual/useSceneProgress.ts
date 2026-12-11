@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cinemaTimeline } from "./cinema-timeline";
 import { motionPreference, subscribeMotion, useStudioMotion } from "./motion-preference";
 
 /** One active scene, one scheduled paint. Content is visible before hydration. */
-export function useSceneProgress() {
+export function useSceneProgress(cinematic = false) {
   const intensity = useStudioMotion();
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -21,6 +22,16 @@ export function useSceneProgress() {
       const travel = Math.max(1, rect.height - viewport);
       const progress = Math.max(0, Math.min(1, -rect.top / travel));
       scene.style.setProperty("--scene-progress", String(progress));
+      if (cinematic) {
+        const pinned = matchMedia("(min-width: 900px) and (min-height: 760px)").matches && scene.dataset.textOverflow !== "true" && !scene.classList.contains("cinema-no-cover");
+        const localProgress = pinned
+          ? progress
+          : Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
+        const timeline = cinemaTimeline(localProgress, reduced ? "none" : intensity);
+        for (const [channel, value] of Object.entries(timeline)) {
+          scene.style.setProperty(`--cinema-${channel}`, String(value));
+        }
+      }
       const revealed = String(progress >= .5);
       if (scene.dataset.revealed !== revealed) scene.dataset.revealed = revealed;
       scene.style.setProperty("--arrival", String(Math.max(0, Math.min(1, (viewport - rect.top) / viewport))));
@@ -48,7 +59,8 @@ export function useSceneProgress() {
         // Normal short desktop windows must retain the lens. The former 55%
         // budget incorrectly counted side-by-side content as a vertical stack.
         const enlargedText = parseFloat(getComputedStyle(document.documentElement).fontSize) > 24;
-        const overflow = String(enlargedText || title.scrollHeight > Math.max(220, innerHeight * .5) || navigation.scrollHeight > 112);
+        const constrained = !cinematic || matchMedia("(min-width: 900px) and (min-height: 760px)").matches;
+        const overflow = String(enlargedText || (constrained && (title.scrollHeight > Math.max(220, innerHeight * .5) || navigation.scrollHeight > 112)));
         if (scene.dataset.textOverflow !== overflow) scene.dataset.textOverflow = overflow;
       }
       request();
@@ -72,6 +84,6 @@ export function useSceneProgress() {
       unsubscribe();
       delete scene.dataset.motion;
     };
-  }, [intensity]);
+  }, [cinematic, intensity]);
   return ref;
 }

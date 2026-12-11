@@ -2,11 +2,83 @@ import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+/** Exercise the real picture candidate selection and the two-stage error fallback. */
+export async function verifyPortfolioMedia(browser, origin, outputDir) {
+  const report = [];
+  const selector = ".portfolio-grid .essay-link";
+  for (const { width, deviceScaleFactor } of [{ width: 390, deviceScaleFactor: 1 }, { width: 390, deviceScaleFactor: 2 }, { width: 1024, deviceScaleFactor: 1 }]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor });
+    try {
+      const page = await context.newPage();
+      await page.goto(origin + "/portfolio", { waitUntil: "domcontentloaded" });
+      const index = await page.locator(selector).evaluateAll(links =>
+        links.findIndex(link => {
+          const source = link.querySelector(".essay-artwork picture source[srcset]");
+          return source && (innerWidth > 700 || matchMedia(source.media).matches);
+        }));
+      assert.ok(index >= 0, "published portfolio fixture has a responsive media candidate");
+      const card = page.locator(selector).nth(index);
+      const photo = card.locator(".essay-artwork img");
+      const src = await photo.getAttribute("src");
+      const gallery = new URL(src, origin).href;
+      const sheet = gallery.replace(/\/gallery$/, "/sheet");
+      const waitImage = async suffix => {
+        await card.scrollIntoViewIfNeeded();
+        await page.waitForFunction(({ selector, index, suffix }) => {
+          const img = document.querySelectorAll(selector)[index]?.querySelector(".essay-artwork img");
+          return img?.complete && img.naturalWidth > 0 && new URL(img.currentSrc).pathname.endsWith(suffix);
+        }, { selector, index, suffix });
+      };
+      const sheetMatches = await card.locator("picture source").evaluate(source => matchMedia(source.media).matches);
+      await waitImage(sheetMatches && deviceScaleFactor === 1 ? "/sheet" : "/gallery");
+      const candidate = await photo.evaluate(async img => {
+        const bitmap = await createImageBitmap(await (await fetch(img.currentSrc)).blob());
+        const result = { currentSrc: new URL(img.currentSrc).pathname, width: Number(img.getAttribute("width")),
+          height: Number(img.getAttribute("height")), loading: img.loading, priority: img.fetchPriority,
+          decodedWidth: bitmap.width, decodedHeight: bitmap.height, renderedWidth: img.clientWidth, renderedHeight: img.clientHeight };
+        bitmap.close();
+        return result;
+      });
+      assert.ok(candidate.width > 0 && candidate.height > 0);
+      if (candidate.currentSrc.endsWith("/sheet")) {
+        assert.ok(candidate.decodedWidth + 1 >= Math.min(candidate.width, candidate.renderedWidth * deviceScaleFactor));
+        assert.ok(candidate.decodedHeight + 1 >= Math.min(candidate.height, candidate.renderedHeight * deviceScaleFactor));
+      }
+      const frames = await page.locator(selector).evaluateAll(links => links.map(link => {
+        const artwork = link.querySelector(".essay-artwork");
+        return { ratio: Number(getComputedStyle(link).getPropertyValue("--essay-cover-ratio")),
+          rendered: artwork.offsetWidth / artwork.offsetHeight };
+      }));
+      for (const frame of frames) if (frame.ratio > 0) assert.ok(Math.abs(frame.ratio - frame.rendered) < .02);
+      report.push({ width, deviceScaleFactor, sheetMatches, candidate, frames });
+      if (width === 390 && deviceScaleFactor === 1) {
+        const artwork = card.locator(".essay-artwork");
+        const before = await artwork.boundingBox();
+        await page.route(sheet, route => route.abort());
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await waitImage("/gallery");
+        assert.equal(await card.locator("picture source").count(), 0, "failed sheet falls back to full-size gallery");
+        await page.route(gallery, route => route.abort());
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await card.scrollIntoViewIfNeeded();
+        await card.locator(".essay-artwork .artwork-empty[role=img]").waitFor();
+        assert.ok(await card.locator(".essay-artwork .artwork-empty").getAttribute("aria-label"));
+        const after = await artwork.boundingBox();
+        assert.ok(before && after && Math.abs(before.height - after.height) <= 1, "fallback preserves the photographic frame height");
+        await page.screenshot({ path: join(outputDir, "portfolio-media-unavailable.png") });
+        report.push({ fallback: "sheet to gallery to accessible placeholder" });
+      }
+    } finally { await context.close(); }
+  }
+  await writeFile(join(outputDir, "portfolio-media.json"), JSON.stringify(report, null, 2));
+  return report;
+}
+
 /** Uses only the caller's isolated local fixture server. No production writes. */
-export async function verifyPublicCinema(page, { origin, outputDir, albumSlug }) {
+export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, scope = "local synthetic fixture only" }) {
   assert.match(origin, /^http:\/\/(127\.0\.0\.1|localhost):\d+$/);
   await mkdir(outputDir, { recursive: true });
-  const evidence = { routes: [], scenes: [], contact: [], motion: [], metrics: [], scope: "local synthetic fixture only" };
+  const evidence = { routes: [], scenes: [], contact: [], motion: [], metrics: [], scope };
   const pageErrors = [];
   const onPageError = error => pageErrors.push(error.message);
   page.on("pageerror", onPageError);
@@ -15,7 +87,9 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
     new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cinemaMetrics.cls += e.value; }).observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver(list => { for (const e of list.getEntries()) window.__cinemaMetrics.lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true });
   });
-  const routes = ["/", "/portfolio", `/ensaios/${albumSlug}`, "/contato", "/arquivo", "/servicos", "/servicos/retratos", "/fotografia", "/fotografia/joinville"];
+  const routes = ["/", "/portfolio", `/ensaios/${albumSlug}`, "/contato", "/arquivo", "/servicos",
+    ...["retratos", "eventos", "musica-e-shows", "fotografia-esportiva", "familias", "fotografia-documental"].map(slug => "/servicos/" + slug),
+    "/fotografia", ...["joinville", "curitiba", "sao-bento-do-sul", "rio-negrinho", "campo-alegre"].map(slug => "/fotografia/" + slug)];
   for (const path of routes) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(origin + path, { waitUntil: "networkidle" });
@@ -49,22 +123,50 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
     assert.ok(await scene.locator(".cinema-navigation").evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), `opening actions visible without scrolling: ${path}`);
     const metrics = await page.evaluate(() => window.__cinemaMetrics);
     assert.ok(metrics.cls <= .1, `initial scene CLS ${metrics.cls}: ${path}`);
-    for (const [label, fraction] of [["start", 0], ["middle", .5], ["end", 1]]) {
+    const samples = [];
+    for (const [label, fraction] of [["start", 0], ["approach", .28], ["middle", .5], ["hold", .8], ["end", 1], ["rewind", .28]]) {
       await scene.evaluate((el, fraction) => {
         const top = el.getBoundingClientRect().top + scrollY;
         scrollTo({ top: top + Math.max(0, el.offsetHeight - innerHeight) * fraction, behavior: "instant" });
       }, fraction);
       await page.waitForTimeout(100);
-      const progress = await scene.evaluate(el => Number(el.style.getPropertyValue("--scene-progress")));
+      const state = await scene.evaluate(el => {
+        const focus = el.querySelector(".cinema-focus");
+        return {
+          progress: Number(el.style.getPropertyValue("--scene-progress")),
+          expansion: Number(el.style.getPropertyValue("--cinema-expansion")),
+          width: focus.getBoundingClientRect().width,
+          clip: getComputedStyle(focus).clipPath,
+        };
+      });
+      const { progress } = state;
       assert.ok(Math.abs(progress - fraction) < .12, `scene position ${path}: ${label} = ${progress}`);
       await page.screenshot({ path: join(outputDir, `${path === "/" ? "home" : "essay"}-${label}.png`) });
-      evidence.scenes.push({ path, label, progress });
+      evidence.scenes.push({ path, label, ...state });
+      samples.push(state);
     }
+    assert.ok(samples[3].width > samples[0].width * 2, `photograph opens to full screen: ${path}`);
+    assert.notEqual(samples[3].clip, samples[4].clip, `paper cut: ${path}`);
+    assert.ok(Math.abs(samples[1].expansion - samples[5].expansion) < .03, `reversible scroll: ${path}`);
     await page.getByRole("button", { name: "Reduzir movimento", exact: true }).click();
     assert.equal(await scene.getAttribute("data-motion"), "reduced");
     assert.equal(await scene.locator(".cinema-stage").evaluate(el => getComputedStyle(el).position), "relative");
     await page.getByRole("button", { name: "Ativar movimento", exact: true }).click();
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + "/", { waitUntil: "networkidle" });
+  const mobileScene = page.locator(".cinema-scene").first();
+  await mobileScene.waitFor();
+  const satellite = mobileScene.locator(".cinema-satellite-1");
+  if (await satellite.count()) {
+    const first = await satellite.evaluate(el => getComputedStyle(el).translate);
+    await mobileScene.evaluate(el => scrollTo({ top: el.offsetTop + el.offsetHeight * .6, behavior: "instant" }));
+    await page.waitForTimeout(250);
+    assert.notEqual(await satellite.evaluate(el => getComputedStyle(el).translate), first, "mobile parallax in natural scroll");
+    assert.equal(await mobileScene.locator(".cinema-stage").evaluate(el => getComputedStyle(el).position), "relative");
+    await page.screenshot({ path: join(outputDir, "home-mobile-parallax.png") });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(origin + `/ensaios/${albumSlug}`, { waitUntil: "networkidle" });
   const coverSrc = await page.locator(".cinema-focus img").getAttribute("src");
   const coverUrl = new URL(coverSrc, origin).href;
@@ -102,6 +204,27 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
     await filters.first().click();
     assert.deepEqual(await page.locator(".essay-link").evaluateAll(links => links.map(a => a.getAttribute("href"))), destinations);
   }
+  const reel = page.locator(".portfolio-reel .photo-carousel-track");
+  if (await reel.count()) {
+    await reel.scrollIntoViewIfNeeded();
+    const slides = reel.locator(".photo-carousel-slide");
+    if (await slides.count() > 1 && await reel.evaluate(el => el.scrollWidth > el.clientWidth + 1)) {
+      const next = page.getByRole("button", { name: "Próximas fotografias" });
+      await next.click();
+      await page.waitForFunction(() => document.querySelector(".portfolio-reel .photo-carousel-track").scrollLeft > 0);
+      await page.getByRole("button", { name: "Reduzir movimento", exact: true }).click();
+      assert.equal(await reel.locator(".reel-image").first().evaluate(el => getComputedStyle(el).animationName), "none");
+      await page.getByRole("button", { name: "Fotografias anteriores" }).click();
+      await page.waitForFunction(() => document.querySelector(".portfolio-reel .photo-carousel-track").scrollLeft < 2);
+      await reel.focus();
+      assert.equal(await reel.evaluate(el => document.activeElement === el), true);
+      await page.keyboard.press("ArrowRight");
+      await page.waitForFunction(() => document.querySelector(".portfolio-reel .photo-carousel-track").scrollLeft > 0);
+      await page.screenshot({ path: join(outputDir, "portfolio-reel-keyboard.png") });
+      await page.getByRole("button", { name: "Ativar movimento", exact: true }).click();
+      evidence.motion.push("reel controls, keyboard scrolling and reduced motion");
+    }
+  }
   await page.goto(origin + "/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Reduzir movimento", exact: true }).click();
   await page.goto(origin + "/portfolio", { waitUntil: "networkidle" });
@@ -124,5 +247,30 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug })
   } finally { await noScript.close(); }
   assert.deepEqual(pageErrors, [], "no unhandled errors in public presentation");
   page.off("pageerror", onPageError);
+  evidence.panoramaFallback = [];
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto(origin + `/ensaios/${albumSlug}`, { waitUntil: "networkidle" });
+    const frame = page.locator(".gallery-frame.landscape").first();
+    const image = frame.locator("img");
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(photo => photo.decode());
+    const before = await image.boundingBox();
+    const source = new URL(await image.getAttribute("src"), origin);
+    const routePattern = "**" + source.pathname.replace(/\/gallery$/, "") + "/**";
+    await page.route(routePattern, route => route.abort());
+    try {
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await frame.scrollIntoViewIfNeeded();
+      const fallback = frame.locator(".artwork-empty[role=img]");
+      await fallback.waitFor();
+      const after = await fallback.boundingBox();
+      assert.ok(before && after && Math.abs(before.height - after.height) <= 1 && Math.abs(before.width - after.width) <= 1, "panorama fallback keeps the photographic geometry");
+      assert.equal(await fallback.getAttribute("aria-label"), "Panorama sintético");
+      assert.equal(await fallback.evaluate(el => getComputedStyle(el).padding), "0px");
+      evidence.panoramaFallback.push({ width, before, after });
+    } finally { await page.unroute(routePattern); }
+  }
+  evidence.media = await verifyPortfolioMedia(page.context().browser(), origin, outputDir);
   await writeFile(join(outputDir, "public-cinema.json"), JSON.stringify(evidence, null, 2));
 }

@@ -415,13 +415,19 @@ try {
   const cinemaPhotoId = randomUUID();
   const cinemaSlug = "cinema-public-fixture";
   const cinemaKey = `qa-public/${cinemaPhotoId}.png`;
-  await originals.put(cinemaKey, png, { httpMetadata: { contentType: "image/png" } });
+  const cinemaPng = await sharp({ create: { width: 1255, height: 1673, channels: 3, background: "#516873" } }).png().toBuffer();
+  await originals.put(cinemaKey, cinemaPng, { httpMetadata: { contentType: "image/png" } });
   await db.prepare("INSERT INTO albums(id,title,slug,status,cover_image_id,created_at,updated_at,published_at) VALUES (?,'Ensaio público sintético',?,'published',?,datetime('now'),datetime('now'),datetime('now'))").bind(cinemaAlbumId, cinemaSlug, cinemaPhotoId).run();
-  await db.prepare("INSERT INTO images(id,album_id,original_key,mime_type,size_bytes,width,height,alt_text,position,status,created_at,updated_at) VALUES (?,?,?,'image/png',?,2,2,'Imagem pública sintética',0,'ready',datetime('now'),datetime('now'))").bind(cinemaPhotoId, cinemaAlbumId, cinemaKey, png.length).run();
+  await db.prepare("INSERT INTO images(id,album_id,original_key,mime_type,size_bytes,width,height,alt_text,position,status,created_at,updated_at) VALUES (?,?,?,'image/png',?,1255,1673,'Imagem pública sintética',0,'ready',datetime('now'),datetime('now'))").bind(cinemaPhotoId, cinemaAlbumId, cinemaKey, cinemaPng.length).run();
+  const panoramaId = randomUUID();
+  const panoramaKey = `qa-public/${panoramaId}.png`;
+  const panoramaPng = await sharp({ create: { width: 1440, height: 720, channels: 3, background: "#917c65" } }).png().toBuffer();
+  await originals.put(panoramaKey, panoramaPng, { httpMetadata: { contentType: "image/png" } });
+  await db.prepare("INSERT INTO images(id,album_id,original_key,mime_type,size_bytes,width,height,alt_text,position,status,created_at,updated_at) VALUES (?,?,?,'image/png',?,1440,720,'Panorama sintético',1,'ready',datetime('now'),datetime('now'))").bind(panoramaId, cinemaAlbumId, panoramaKey, panoramaPng.length).run();
   const cinemaContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   try {
     await verifyPublicCinema(await cinemaContext.newPage(), { origin, outputDir: join(reportDirectory, "public-cinema"), albumSlug: cinemaSlug });
-    record("public cinematic collage: nine routes, five widths, native scroll scenes, persistent motion preferences and contact states");
+    record("public cinematic collage: 18 routes, five widths, native scroll scenes, persistent motion preferences and contact states");
   } finally { await cinemaContext.close(); }
   // Exercise the private administration through hydrated forms, with fictional data only.
   await studio.goto(origin + "/admin/clientes");

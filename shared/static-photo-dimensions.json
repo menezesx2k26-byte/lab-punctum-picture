@@ -1,0 +1,454 @@
+{
+  "static:/photos/p001.jpg": {
+    "width": 1024,
+    "height": 1536
+  },
+  "static:/photos/p002.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p003.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p004.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p005.jpg": {
+    "width": 781,
+    "height": 1041
+  },
+  "static:/photos/p006.jpg": {
+    "width": 792,
+    "height": 1050
+  },
+  "static:/photos/p007.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p008.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p009.jpg": {
+    "width": 1255,
+    "height": 1673
+  },
+  "static:/photos/p010.jpg": {
+    "width": 1046,
+    "height": 1394
+  },
+  "static:/photos/p011.jpg": {
+    "width": 982,
+    "height": 1309
+  },
+  "static:/photos/p012.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p013.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p014.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p015.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p016.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p017.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p018.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p019.jpg": {
+    "width": 1350,
+    "height": 1688
+  },
+  "static:/photos/p020.jpg": {
+    "width": 1396,
+    "height": 1862
+  },
+  "static:/photos/p021.jpg": {
+    "width": 1440,
+    "height": 1911
+  },
+  "static:/photos/p022.jpg": {
+    "width": 1440,
+    "height": 1920
+  },
+  "static:/photos/p023.jpg": {
+    "width": 1440,
+    "height": 1920
+  },
+  "static:/photos/p024.jpg": {
+    "width": 1066,
+    "height": 1416
+  },
+  "static:/photos/p025.jpg": {
+    "width": 1066,
+    "height": 1417
+  },
+  "static:/photos/p026.jpg": {
+    "width": 1066,
+    "height": 1420
+  },
+  "static:/photos/p027.jpg": {
+    "width": 1066,
+    "height": 1412
+  },
+  "static:/photos/p028.jpg": {
+    "width": 1066,
+    "height": 1412
+  },
+  "static:/photos/p029.jpg": {
+    "width": 1066,
+    "height": 1412
+  },
+  "static:/photos/p030.jpg": {
+    "width": 1066,
+    "height": 1412
+  },
+  "static:/photos/p031.jpg": {
+    "width": 1066,
+    "height": 1412
+  },
+  "static:/photos/p032.jpg": {
+    "width": 1350,
+    "height": 1687
+  },
+  "static:/photos/p033.jpg": {
+    "width": 1440,
+    "height": 960
+  },
+  "static:/photos/p034.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p035.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p036.jpg": {
+    "width": 1620,
+    "height": 2160
+  },
+  "static:/photos/p037.jpg": {
+    "width": 1620,
+    "height": 2160
+  },
+  "static:/photos/p038.jpg": {
+    "width": 1620,
+    "height": 2160
+  },
+  "static:/photos/p039.jpg": {
+    "width": 921,
+    "height": 1228
+  },
+  "static:/photos/p040.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p041.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p042.jpg": {
+    "width": 1620,
+    "height": 2160
+  },
+  "static:/photos/p043.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p044.jpg": {
+    "width": 1620,
+    "height": 2160
+  },
+  "static:/photos/p045.jpg": {
+    "width": 911,
+    "height": 1214
+  },
+  "static:/photos/p046.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p047.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p048.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p049.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p050.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p051.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p052.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p053.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p054.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p055.jpg": {
+    "width": 1811,
+    "height": 2400
+  },
+  "static:/photos/p056.jpg": {
+    "width": 1811,
+    "height": 2400
+  },
+  "static:/photos/p057.jpg": {
+    "width": 1811,
+    "height": 2400
+  },
+  "static:/photos/p058.jpg": {
+    "width": 1805,
+    "height": 2400
+  },
+  "static:/photos/p059.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p060.jpg": {
+    "width": 1811,
+    "height": 2400
+  },
+  "static:/photos/p061.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p062.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p063.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p064.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p065.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p066.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p067.jpg": {
+    "width": 720,
+    "height": 959
+  },
+  "static:/photos/p068.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p069.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p070.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p071.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p072.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p073.jpg": {
+    "width": 720,
+    "height": 960
+  },
+  "static:/photos/p074.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p075.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p076.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p077.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p078.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p079.jpg": {
+    "width": 904,
+    "height": 1205
+  },
+  "static:/photos/p080.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p081.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p082.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p083.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p084.jpg": {
+    "width": 1080,
+    "height": 1440
+  },
+  "static:/photos/p085.jpg": {
+    "width": 2075,
+    "height": 2400
+  },
+  "static:/photos/p086.jpg": {
+    "width": 1802,
+    "height": 2400
+  },
+  "static:/photos/p087.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p088.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p089.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p090.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p091.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p092.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p093.jpg": {
+    "width": 1802,
+    "height": 2400
+  },
+  "static:/photos/p094.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p095.jpg": {
+    "width": 1802,
+    "height": 2400
+  },
+  "static:/photos/p096.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p097.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p098.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p099.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p100.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p101.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p102.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p103.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p104.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p105.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p106.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p107.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p108.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p109.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p110.jpg": {
+    "width": 2400,
+    "height": 1600
+  },
+  "static:/photos/p111.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p112.jpg": {
+    "width": 1800,
+    "height": 2400
+  },
+  "static:/photos/p113.jpg": {
+    "width": 2400,
+    "height": 1600
+  }
+}
