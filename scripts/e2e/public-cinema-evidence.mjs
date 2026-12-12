@@ -96,7 +96,7 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
     await page.goto(origin + path, { waitUntil: "networkidle" });
     assert.equal(await page.locator('[data-public-experience="collage-cinema"]').count(), 1, `public presentation: ${path}`);
     assert.equal(await page.locator("h1").count(), 1, `one heading: ${path}`);
-    assert.equal(await page.locator(".motion-control").count(), 1, `one motion preference: ${path}`);
+    assert.equal(await page.locator(".motion-control").count(), path === "/" ? 0 : 1, `motion preference: ${path}`);
     const colors = await page.locator(".site-shell").evaluate(el => {
       const s = getComputedStyle(el);
       return ["--collage-purple", "--collage-yellow", "--collage-paper", "--collage-ink"].map(name => s.getPropertyValue(name).trim());
@@ -231,7 +231,7 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
       evidence.motion.push("reel controls, keyboard scrolling and reduced motion");
     }
   }
-  await page.goto(origin + "/", { waitUntil: "networkidle" });
+  await page.goto(origin + "/arquivo", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Reduzir movimento", exact: true }).click();
   await page.goto(origin + "/portfolio", { waitUntil: "networkidle" });
   assert.equal(await page.getByRole("button", { name: "Ativar movimento", exact: true }).getAttribute("aria-pressed"), "true");
@@ -240,7 +240,7 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
   await page.getByRole("button", { name: "Ativar movimento", exact: true }).click();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(origin + "/", { waitUntil: "networkidle" });
-  assert.ok(await page.getByRole("button", { name: "Movimento reduzido pelo dispositivo", exact: true }).isDisabled());
+  assert.equal(await page.locator('[data-public-motion="reduced"]').count(), 1);
   const noScript = await page.context().browser().newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
   try {
     const reader = await noScript.newPage();

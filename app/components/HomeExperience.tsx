@@ -39,7 +39,7 @@ export function HomeExperience({
       <SiteFooter site={site} editorial={config.editorial} />
   </>;
   return (
-    <SiteThemeRoot config={config} className="immersive-home" ambientCursor={false} presentation="collage-cinema">
+    <SiteThemeRoot config={config} className="immersive-home" ambientCursor={false} showMotionControl={false} presentation="collage-cinema">
       {cinematic ? content : <StudioMotionProvider intensity={config.theme.motion.intensity}>
         {content}
         <div className="motion-preference-bar"><MotionControl /></div>

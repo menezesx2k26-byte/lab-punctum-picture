@@ -37,7 +37,7 @@ export function SiteHeader({
             alt={logo.alt}
             width={logo.width}
             height={logo.height}
-            sizes="(max-width: 700px) 65px, 90px"
+            sizes={floating ? "(max-width: 767px) 100px, 116px" : "(max-width: 700px) 65px, 90px"}
             priority
           />
         </span>

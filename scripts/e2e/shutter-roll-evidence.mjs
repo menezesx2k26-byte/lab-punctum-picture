@@ -9,7 +9,7 @@ export async function verifyShutterRoll(page,{origin,outputDir}) {
   const report={widths:[],sequences:[],static:[],clicks:[],scope:"local Punctum only; reference ZIP captured separately"};
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.goto(origin+"/",{waitUntil:"networkidle"});
-  if(await page.getByRole("button",{name:"Ativar movimento",exact:true}).count()) await page.getByRole("button",{name:"Ativar movimento",exact:true}).click();
+  assert.equal(await page.locator(".motion-control").count(),0);
   const roll=page.locator(".punctum-roll");
   const seek=async screens=>{
     await roll.locator(".roll-track").evaluate((el,s)=>scrollTo({top:scrollY+el.getBoundingClientRect().top+el.querySelector(".roll-stage").clientHeight*s,behavior:"instant"}),screens);
@@ -59,11 +59,11 @@ export async function verifyShutterRoll(page,{origin,outputDir}) {
       assert.ok(await previous.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),`previous arrow not covered @${width}`);
       await previous.click();await page.waitForFunction(()=>Number(document.querySelector(".punctum-roll").dataset.screens)<4.5);
     }
-    await page.getByRole("button",{name:"Reduzir movimento",exact:true}).click();
+    await page.emulateMedia({reducedMotion:"reduce"});
     await page.waitForFunction(()=>document.querySelector(".punctum-roll").dataset.static==="true");
     assert.equal(await roll.locator(".roll-stage").evaluate(el=>getComputedStyle(el).position),"relative");
     assert.ok(await roll.locator(".roll-collection-list a").count()>0);
-    await page.getByRole("button",{name:"Ativar movimento",exact:true}).click();
+    await page.emulateMedia({reducedMotion:"no-preference"});
   }
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
   await page.locator(".roll-mobile-menu summary").click();

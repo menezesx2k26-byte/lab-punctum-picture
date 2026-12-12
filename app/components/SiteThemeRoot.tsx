@@ -11,12 +11,14 @@ export function SiteThemeRoot({
   children,
   className,
   ambientCursor = true,
+  showMotionControl = true,
   config = PUNCTUM_DEFAULT_SITE_CONFIG,
   presentation = "default",
 }: {
   children: ReactNode;
   className?: string;
   ambientCursor?: boolean;
+  showMotionControl?: boolean;
   config?: unknown;
   presentation?: "default" | "collage-cinema";
 }) {
@@ -34,7 +36,7 @@ export function SiteThemeRoot({
     >
       {cinematic ? <StudioMotionProvider intensity={themeProps["data-theme-motion"]}>
         <PublicMotionContent>{content}</PublicMotionContent>
-        <div className="motion-preference-bar"><MotionControl /></div>
+        {showMotionControl && <div className="motion-preference-bar"><MotionControl /></div>}
       </StudioMotionProvider> : content}
     </div>
   );
