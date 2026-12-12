@@ -65,11 +65,13 @@ export function ShutterRollHero({copy,section,hero,images,afterCopy}:{
       </div><div className="roll-layer roll-near"><div className="roll-target-slot" data-roll="target" style={{left:`${ROLL_TARGET.x}%`,top:`${ROLL_TARGET.y}%`,width:`calc(var(--roll-u) * ${ROLL_TARGET.w})`}}>
         <div data-roll="target-print"><RollPrint image={hero} decorative={false}/></div>
       </div></div></div>
+      <div className="roll-intro">
       <div className="roll-hero-copy" data-roll="copy"><h1 className="roll-headline"><span>{copy.title}</span><span>{copy.accent}</span></h1></div>
       <div className="roll-card-wrap" data-roll="card"><div className="roll-card"><p>{copy.body}</p>
         <Link href="/portfolio" className="roll-button">{copy.primaryCta}<ArrowUpRight size={16}/></Link>
         <a className="roll-skip" href={`#after-${section.id}`}>Ver fotografias<ArrowDown size={15}/></a>
       </div></div>
+      </div>
       <div className="roll-bleed" data-roll="bleed" aria-hidden="true"><Image src={hero.src} alt="" width={hero.width} height={hero.height} unoptimized sizes="100vw"/></div>
       <div className="roll-films" data-active={stock>=0 ? "true":"false"} data-interactive={interactive ? "true":"false"}>
         {collections.map((collection,index)=>{const halves=titleHalves(collection.title);return <div key={collection.href+index} className={`roll-words${index===stock ? " roll-is":""}${index<stock ? " roll-gone":""}`} aria-hidden="true"><span className="roll-word roll-word-left">{halves[0]}</span><span className="roll-word roll-word-right">{halves[1]}</span></div>;})}

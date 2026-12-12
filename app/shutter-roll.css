@@ -123,13 +123,17 @@
 .site-shell.immersive-home[data-public-experience="collage-cinema"][data-theme-preset="colagem-autoral"][data-theme-palette]:has(.punctum-roll) .site-nav .nav-cta { background:var(--collage-paper); color:var(--collage-ink); transform:none; box-shadow:none; border-radius:999px; padding:.3rem 1.3rem; margin-right:-.75rem }
 .roll-mobile-menu { display:none }
 
+.site-shell .roll-intro { display:contents }
+.site-shell .floating-whatsapp { background:transparent; border:0; box-shadow:none }
+.site-shell.immersive-home .floating-whatsapp img { width:44px; height:44px }
 @media(max-width:767px) {
-  .site-shell .punctum-roll .roll-hero-copy { left:var(--roll-g); bottom:31%; width:91.2% }
+  .site-shell .punctum-roll:not([data-long-title="true"]) .roll-intro { display:grid; position:absolute; inset:auto var(--roll-g) max(12px,env(safe-area-inset-bottom)); gap:16px; z-index:4; pointer-events:none }
+  .site-shell .punctum-roll .roll-hero-copy { position:relative; inset:auto; width:100%; min-width:0 }
   .site-shell .punctum-roll .roll-headline { font-size:clamp(1.8rem,11.8vw,5.6rem); transform:perspective(1000px) rotateX(26deg) rotate(-3.5deg) skewX(-8deg) scaleX(.82) }
-  .site-shell .punctum-roll .roll-card-wrap { left:var(--roll-g); right:var(--roll-g); width:auto; bottom:9% }
+  .site-shell .punctum-roll .roll-card-wrap { position:relative; inset:auto; width:auto; min-width:0; pointer-events:auto }
   .site-shell .punctum-roll .roll-card { padding:16px; font-size:.8125rem; line-height:1.5 }
   .site-shell .punctum-roll .roll-card .roll-button { margin-top:.8rem; min-height:44px; width:auto; font-size:.8125rem }
-  .site-shell .punctum-roll .roll-skip { display:inline-flex; margin-left:.75rem; font-size:.7rem; margin-top:0 }
+  .site-shell .punctum-roll .roll-skip { display:flex; margin-left:0; font-size:.75rem; margin-top:.25rem }
   .site-shell .punctum-roll .roll-low { display:none }
   .site-shell .punctum-roll .roll-phone { height:calc(var(--roll-h) * .5); width:calc(var(--roll-h) * .269); max-width:64vw }
   .site-shell .punctum-roll .roll-screen { font-size:calc(var(--roll-h) * .0096) }
