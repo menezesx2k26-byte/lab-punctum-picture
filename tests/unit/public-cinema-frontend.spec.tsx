@@ -68,7 +68,8 @@ describe("public cinematic collage", () => {
   it("uses unique managed auxiliary photos without duplicate accessible images", () => {
     const image = { id: "real-1", src: "/media/real-1/gallery", alt: "Fotografia auxiliar", number: 1, albumSlug: "luz-real", albumTitle: "Luz real", category: "Documental", width: 1255, height: 1673 };
     const html = render(createElement(HomeHeroSection, { copy, section, visualIdentity: "colagem-autoral", images: [image, image] }));
-    expect(html.match(/class="[^"]*cinema-satellite/g)).toHaveLength(1);
+    expect(html.match(/data-roll-photo=/g)).toHaveLength(1);
+    expect(html).not.toContain('class="roll-drop cinema-satellite');
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('alt=""');
     expect(html).not.toContain("https://");

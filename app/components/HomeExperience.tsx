@@ -26,7 +26,7 @@ export function HomeExperience({
 }) {
   const cinematic = config.identity.sourcePresetId === "colagem-autoral";
   const content = <>
-      <SiteHeader site={site} editorial={config.editorial} />
+      <SiteHeader site={site} editorial={config.editorial} floating={cinematic} />
       <main id="conteudo">
         <HomeRenderer
           config={config}

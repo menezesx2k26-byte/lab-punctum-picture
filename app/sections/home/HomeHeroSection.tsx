@@ -14,12 +14,14 @@ export function HomeHeroSection({
   images = [],
   mediaAudience,
   visualIdentity,
+  afterCopy,
 }: {
   copy: EditorialConfig["home"]["hero"];
   section: HomeSectionConfig;
   images?: readonly CarouselImage[];
   mediaAudience?: "public" | "admin";
   visualIdentity?: string;
+  afterCopy?: EditorialConfig["home"]["featured"];
 }) {
   const hero = resolveConfiguredHeroVisual(
     section.type === "hero" ? section.heroMedia : null,
@@ -39,7 +41,7 @@ export function HomeHeroSection({
       ? getPublicVisualAsset("cinematicHero")
       : hero;
     return visualIdentity === "colagem-autoral"
-      ? <CinematicCollageHero hero={lensHero} copy={copy} section={section} images={images} />
+      ? <CinematicCollageHero hero={lensHero} copy={copy} section={section} images={images} afterCopy={afterCopy} />
       : <LensHero hero={lensHero} copy={copy} section={section} />;
   }
 

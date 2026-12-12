@@ -18,10 +18,12 @@ export function SiteHeader({
   dark = false,
   site = SITE_DEFAULTS,
   editorial = PUNCTUM_DEFAULT_EDITORIAL_CONFIG,
+  floating = false,
 }: {
   dark?: boolean;
   site?: PublicSiteSettings;
   editorial?: EditorialConfig;
+  floating?: boolean;
 }) {
   const logo = getPublicVisualAsset("logo");
 
@@ -52,6 +54,13 @@ export function SiteHeader({
           {editorial.chrome.navigation.contact}
         </Link>
       </nav>
+      {floating ? <details className="roll-mobile-menu"><summary>Menu</summary><nav aria-label="Menu de navegação">
+        <Link href="/portfolio">{editorial.chrome.navigation.portfolio}</Link>
+        <Link href="/arquivo">{editorial.chrome.navigation.archive}</Link>
+        <Link href="/#sobre">{editorial.chrome.navigation.about}</Link>
+        <Link href="/albuns/entrar" prefetch={false}>Área do cliente</Link>
+        <Link href="/contato">{editorial.chrome.navigation.contact}</Link>
+      </nav></details> : null}
     </header>
   );
 }

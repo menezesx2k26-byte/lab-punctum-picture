@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { verifyShutterRoll } from "./shutter-roll-evidence.mjs";
 
 /** Exercise the real picture candidate selection and the two-stage error fallback. */
 export async function verifyPortfolioMedia(browser, origin, outputDir) {
@@ -112,11 +113,13 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(origin + "/", { waitUntil: "networkidle" });
-  const primaryAction = page.locator(".cinema-cta");
+  const primaryAction = page.locator(".roll-card .roll-button");
   assert.ok(await primaryAction.evaluate(el => { const rect = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)); }), "home CTA is not covered by an overlay");
   await primaryAction.click();
   await page.waitForURL(origin + "/portfolio");
-  for (const path of ["/", `/ensaios/${albumSlug}`]) {
+  evidence.shutterRoll = await verifyShutterRoll(page, { origin, outputDir: join(outputDir,"zip-roll") });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  for (const path of [`/ensaios/${albumSlug}`]) {
     await page.goto(origin + path, { waitUntil: "networkidle" });
     const scene = page.locator(".cinema-scene").first();
     await scene.waitFor({ state: "visible" });
@@ -129,7 +132,10 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
         const top = el.getBoundingClientRect().top + scrollY;
         scrollTo({ top: top + Math.max(0, el.offsetHeight - innerHeight) * fraction, behavior: "instant" });
       }, fraction);
-      await page.waitForTimeout(100);
+      await page.waitForFunction(expected => {
+        const scene = document.querySelector(".cinema-scene");
+        return scene && Math.abs(Number(scene.style.getPropertyValue("--scene-progress")) - expected) < .12;
+      }, fraction);
       const state = await scene.evaluate(el => {
         const focus = el.querySelector(".cinema-focus");
         return {
@@ -155,15 +161,15 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(origin + "/", { waitUntil: "networkidle" });
-  const mobileScene = page.locator(".cinema-scene").first();
+  const mobileScene = page.locator(".punctum-roll").first();
   await mobileScene.waitFor();
-  const satellite = mobileScene.locator(".cinema-satellite-1");
+  const satellite = mobileScene.locator(".roll-drop").first();
   if (await satellite.count()) {
-    const first = await satellite.evaluate(el => getComputedStyle(el).translate);
-    await mobileScene.evaluate(el => scrollTo({ top: el.offsetTop + el.offsetHeight * .6, behavior: "instant" }));
+    const first = await mobileScene.locator('[data-roll="far"]').evaluate(el => el.style.transform);
+    await mobileScene.locator('.roll-track').evaluate(el => scrollTo({ top: scrollY + el.getBoundingClientRect().top + innerHeight * .6, behavior: "instant" }));
     await page.waitForTimeout(250);
-    assert.notEqual(await satellite.evaluate(el => getComputedStyle(el).translate), first, "mobile parallax in natural scroll");
-    assert.equal(await mobileScene.locator(".cinema-stage").evaluate(el => getComputedStyle(el).position), "relative");
+    assert.notEqual(await mobileScene.locator('[data-roll="far"]').evaluate(el => el.style.transform), first, "mobile follows the reference camera path");
+    assert.equal(await mobileScene.locator(".roll-stage").evaluate(el => getComputedStyle(el).position), "sticky");
     await page.screenshot({ path: join(outputDir, "home-mobile-parallax.png") });
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -242,7 +248,7 @@ export async function verifyPublicCinema(page, { origin, outputDir, albumSlug, s
       const response = await reader.goto(origin + path, { waitUntil: "domcontentloaded" });
       assert.equal(response.status(), 200);
       assert.ok(await reader.locator("h1").isVisible(), `initial HTML heading without JavaScript: ${path}`);
-      assert.ok(await reader.locator(".cinema-navigation a").first().isVisible());
+      assert.ok(await reader.locator(path === "/" ? ".roll-card a" : ".cinema-navigation a").first().isVisible());
     }
   } finally { await noScript.close(); }
   assert.deepEqual(pageErrors, [], "no unhandled errors in public presentation");
