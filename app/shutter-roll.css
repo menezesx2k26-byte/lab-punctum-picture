@@ -195,3 +195,13 @@
   .site-shell .punctum-roll .roll-landing { opacity:1 }
   .site-shell .punctum-roll * { animation:none!important; transition:none!important }
 }
+
+/* Keep the moving surface inexpensive on touch screens. */
+@media (max-width:767px), (pointer:coarse) {
+  .site-shell.immersive-home .baryta-grain-layer,
+  .site-shell .punctum-roll .roll-grain,
+  .site-shell .punctum-roll .roll-tablecloth::after { display:none }
+  .site-shell .punctum-roll .roll-card { backdrop-filter:none }
+  .site-shell .punctum-roll .roll-word { filter:none }
+  .site-shell .punctum-roll .roll-layer[data-roll="far"] { will-change:transform }
+}
