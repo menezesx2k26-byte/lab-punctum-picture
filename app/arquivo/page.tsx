@@ -25,7 +25,7 @@ export default async function ArchivePage() {
   const { site, config } = experience;
   const copy = config.editorial.archive;
   return (
-    <SiteThemeRoot className="archive-page" config={config}>
+    <SiteThemeRoot className="archive-page" config={config} presentation="collage-cinema">
       <SiteHeader dark site={site} editorial={config.editorial} />
       <main id="conteudo">
         <header className="archive-hero">

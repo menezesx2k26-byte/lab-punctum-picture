@@ -19,7 +19,7 @@ export default async function ContactPage() {
   const { site, config } = await loadPublicExperience();
   const copy = config.editorial.contact;
   return (
-    <SiteThemeRoot className="contact-page" config={config}>
+    <SiteThemeRoot className="contact-page" config={config} presentation="collage-cinema">
       <SiteHeader site={site} editorial={config.editorial} />
       <main id="conteudo" className="contact-layout">
         <header className="contact-page-copy">

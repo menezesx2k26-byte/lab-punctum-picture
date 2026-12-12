@@ -24,7 +24,7 @@ export async function readBrowserZoom(page) {
     const metrics=await session.send('Page.getLayoutMetrics');
     const dom=await page.evaluate(()=>({innerWidth,outerWidth,devicePixelRatio,
       visualScale:visualViewport.scale,scrollWidth:document.documentElement.scrollWidth}));
-    return {zoom:metrics.cssVisualViewport.zoom,cssWidth:metrics.cssLayoutViewport.clientWidth,
+    return {zoom:metrics.cssVisualViewport.zoom,nativeWidth:metrics.layoutViewport.clientWidth,cssWidth:metrics.cssLayoutViewport.clientWidth,
       cssHeight:metrics.cssLayoutViewport.clientHeight,...dom};
   } finally { await session.detach(); }
 }

@@ -31,7 +31,7 @@ export default async function PortfolioPage() {
   const { site, config } = experience;
   const copy = config.editorial.portfolio;
   return (
-    <SiteThemeRoot config={config}>
+    <SiteThemeRoot config={config} presentation="collage-cinema">
       <SiteHeader dark site={site} editorial={config.editorial} />
       <main id="conteudo">
         <header className="portfolio-hero portfolio-index-hero">
@@ -44,7 +44,7 @@ export default async function PortfolioPage() {
 
         <section className="section portfolio-section" id="historias">
           <div className="section-inner">
-            <PortfolioGrid albums={albums} />
+            <PortfolioGrid albums={albums} cinematic={config.identity.sourcePresetId === "colagem-autoral"} />
             <div className="portfolio-section-header portfolio-archive-link">
               <Link href="/arquivo"><PublicStatsText variant="archive-link" /></Link>
             </div>
@@ -59,7 +59,7 @@ export default async function PortfolioPage() {
             </div>
             <p>{copy.reel.body}</p>
           </div>
-          <PhotoCarousel images={[...carouselImages].reverse()} hint={copy.reel.hint} />
+          <PhotoCarousel images={[...carouselImages].reverse()} hint={copy.reel.hint} cinematic={config.identity.sourcePresetId === "colagem-autoral"} />
         </section>
       </main>
       <SiteFooter site={site} editorial={config.editorial} />

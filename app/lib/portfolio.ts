@@ -8,6 +8,8 @@ export type CarouselImage = {
   albumSlug: string | null;
   albumTitle: string;
   category: string;
+  width?: number | null;
+  height?: number | null;
 };
 
 // This is an editorial selection, not an alternate portfolio database. Every
@@ -34,6 +36,8 @@ const MARIA_HELENA_EDITORIAL_IMAGE: CarouselImage = {
   albumSlug: null,
   albumTitle: "Maria Helena",
   category: "Autorretrato",
+  width: 1229,
+  height: 1536,
 };
 
 function staticPhotoNumber(id: string): number | null {
@@ -50,6 +54,8 @@ export function buildEditorialCarousel(
       id: image.id,
       number: staticPhotoNumber(image.id),
       src: image.url,
+      width: image.width,
+      height: image.height,
       alt: image.altText || `Fotografia do ensaio ${image.albumTitle}`,
       albumSlug: image.albumSlug,
       albumTitle: image.albumTitle,

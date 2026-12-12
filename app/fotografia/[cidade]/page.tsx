@@ -84,7 +84,7 @@ export default async function CityPhotographyPage({ params }: PageProps) {
   };
 
   return (
-    <SiteThemeRoot config={config}>
+    <SiteThemeRoot config={config} presentation="collage-cinema">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -149,7 +149,7 @@ export default async function CityPhotographyPage({ params }: PageProps) {
                   : "Uma seleção do portfólio para conhecer luz, gesto e movimento antes de conversar sobre a cidade e a ideia."}
               </p>              <Link href="/portfolio">Ver portfólio completo</Link>
             </div>
-            <PortfolioGrid albums={shownAlbums} />
+            <PortfolioGrid albums={shownAlbums} cinematic={config.identity.sourcePresetId === "colagem-autoral"} />
           </div>
         </section>
 

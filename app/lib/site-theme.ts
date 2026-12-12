@@ -6,6 +6,7 @@ import {
 
 export function siteThemeRootProps(
   config: unknown = PUNCTUM_DEFAULT_SITE_CONFIG,
+  presentation: "default" | "collage-cinema" = "default",
 ) {
   const resolved = resolveSiteTheme(config);
   return {
@@ -16,6 +17,9 @@ export function siteThemeRootProps(
     "data-theme-motion": resolved.config.theme.motion.intensity,
     "data-theme-image": resolved.config.theme.image.treatment,
     "data-theme-background": resolved.config.theme.background.style,
+    ...(presentation === "collage-cinema" && resolved.config.identity.sourcePresetId === "colagem-autoral"
+      ? { "data-public-experience": "collage-cinema" as const }
+      : {}),
     ...(resolved.didFallback ? { "data-theme-fallback": "true" } : {}),
   };
 }

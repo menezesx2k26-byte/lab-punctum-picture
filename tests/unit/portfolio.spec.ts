@@ -37,6 +37,8 @@ describe("curadoria editorial do portfólio", () => {
     expect(carousel[1]).toMatchObject({
       albumSlug: "ensaio-publicado",
       category: "Documental",
+      width: 1600,
+      height: 1200,
     });
   });
 });

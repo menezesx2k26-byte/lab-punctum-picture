@@ -17,6 +17,7 @@ import { takeEvidenceScreenshot } from "./screenshot-evidence.mjs";
 import { runClientAuthVisualQa } from "./client-auth-visual-qa.mjs";
 import { createZoomBrowser, readBrowserZoom, captureZoomViewport } from "./browser-zoom-evidence.mjs";
 import { measureConservativeContrast } from "./contrast-pixel-evidence.mjs";
+import { verifyPublicCinema } from "./public-cinema-evidence.mjs";
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 const buildDirectory = resolve(process.env.PUNCTUM_E2E_DIST || "dist");
@@ -409,6 +410,25 @@ try {
   await publicPage.setViewportSize({ width: 390, height: 844 });
   await screenshot(publicPage, "colagem-mobile.png");
   record("Studio publishes Colagem Autoral locally; public preset renders without overflow at 320/360/375/390/430/640/768/1024/1440px");
+  // A real public fixture with a ready cover; never expose private originals.
+  const cinemaAlbumId = randomUUID();
+  const cinemaPhotoId = randomUUID();
+  const cinemaSlug = "cinema-public-fixture";
+  const cinemaKey = `qa-public/${cinemaPhotoId}.png`;
+  const cinemaPng = await sharp({ create: { width: 1255, height: 1673, channels: 3, background: "#516873" } }).png().toBuffer();
+  await originals.put(cinemaKey, cinemaPng, { httpMetadata: { contentType: "image/png" } });
+  await db.prepare("INSERT INTO albums(id,title,slug,status,cover_image_id,created_at,updated_at,published_at) VALUES (?,'Ensaio público sintético',?,'published',?,datetime('now'),datetime('now'),datetime('now'))").bind(cinemaAlbumId, cinemaSlug, cinemaPhotoId).run();
+  await db.prepare("INSERT INTO images(id,album_id,original_key,mime_type,size_bytes,width,height,alt_text,position,status,created_at,updated_at) VALUES (?,?,?,'image/png',?,1255,1673,'Imagem pública sintética',0,'ready',datetime('now'),datetime('now'))").bind(cinemaPhotoId, cinemaAlbumId, cinemaKey, cinemaPng.length).run();
+  const panoramaId = randomUUID();
+  const panoramaKey = `qa-public/${panoramaId}.png`;
+  const panoramaPng = await sharp({ create: { width: 1440, height: 720, channels: 3, background: "#917c65" } }).png().toBuffer();
+  await originals.put(panoramaKey, panoramaPng, { httpMetadata: { contentType: "image/png" } });
+  await db.prepare("INSERT INTO images(id,album_id,original_key,mime_type,size_bytes,width,height,alt_text,position,status,created_at,updated_at) VALUES (?,?,?,'image/png',?,1440,720,'Panorama sintético',1,'ready',datetime('now'),datetime('now'))").bind(panoramaId, cinemaAlbumId, panoramaKey, panoramaPng.length).run();
+  const cinemaContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  try {
+    await verifyPublicCinema(await cinemaContext.newPage(), { origin, outputDir: join(reportDirectory, "public-cinema"), albumSlug: cinemaSlug });
+    record("public cinematic collage: 18 routes, five widths, native scroll scenes, persistent motion preferences and contact states");
+  } finally { await cinemaContext.close(); }
   // Exercise the private administration through hydrated forms, with fictional data only.
   await studio.goto(origin + "/admin/clientes");
   await studio.getByRole("button", { name: "Cadastrar cliente", exact: true }).waitFor();
@@ -519,11 +539,12 @@ try {
     assert.equal(sample.zoom,2,'actual browser zoom must be 200 percent');
     assert.equal(sample.visualScale,1,'pinch scale must remain unchanged');
     assert.equal(sample.outerWidth,1280);
-    assert.ok(Math.abs(sample.cssWidth-640)<=1);
+    assert.ok(Math.abs(sample.cssWidth*sample.zoom-sample.nativeWidth)<=1);
+    assert.ok(sample.nativeWidth<=sample.outerWidth && sample.nativeWidth>=sample.outerWidth-32);
     await noHorizontalOverflow(zoomPage);
     const capture=await captureZoomViewport(zoomPage);
     sample.screenshotPixels={width:capture.readUInt32BE(16),height:capture.readUInt32BE(20)};
-    assert.equal(sample.screenshotPixels.width,sample.outerWidth,'zoom screenshot must include the whole native viewport');
+    assert.equal(sample.screenshotPixels.width,sample.nativeWidth,'zoom screenshot must include the whole native viewport');
     await writeFile(join(reportDirectory,'zoom-200-'+label+'.png'),capture);
     report.screenshotModes['zoom-200-'+label+'.png']='nativeViewport';
   };

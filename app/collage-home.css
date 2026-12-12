@@ -3,10 +3,6 @@
  * No externally sourced imagery, fonts, animation library or background URLs.
  */
 .site-shell.immersive-home[data-theme-preset="colagem-autoral"] {
-  --collage-purple: #422079;
-  --collage-yellow: #ffe43b;
-  --collage-paper: #f7f4ef;
-  --collage-ink: #18131e;
   --collage-ink-soft: #46394d;
   --collage-edge: clamp(1rem, 4vw, 3.5rem);
   background: var(--collage-purple);
@@ -424,10 +420,10 @@
 }
 
 .site-shell.immersive-home[data-theme-preset="colagem-autoral"] .site-footer { margin-inline:0; padding-inline:var(--collage-edge); border-top:0; }
-.site-shell.immersive-home[data-theme-preset="colagem-autoral"] .site-footer .footer-wordmark,
-.site-shell.immersive-home[data-theme-preset="colagem-autoral"] .site-footer p,
-.site-shell.immersive-home[data-theme-preset="colagem-autoral"] .site-footer nav a,
-.site-shell.immersive-home[data-theme-preset="colagem-autoral"] .site-footer > span { color:var(--collage-ink)!important; }
+.site-shell.immersive-home[data-theme-preset="colagem-autoral"]:not([data-public-experience="collage-cinema"]) .site-footer .footer-wordmark,
+.site-shell.immersive-home[data-theme-preset="colagem-autoral"]:not([data-public-experience="collage-cinema"]) .site-footer p,
+.site-shell.immersive-home[data-theme-preset="colagem-autoral"]:not([data-public-experience="collage-cinema"]) .site-footer nav a,
+.site-shell.immersive-home[data-theme-preset="colagem-autoral"]:not([data-public-experience="collage-cinema"]) .site-footer > span { color:var(--collage-ink)!important; }
 /* At 320px the inherited two-column footer grid clips long navigation links. */
 @media (max-width: 380px) {
   .site-shell.immersive-home[data-theme-preset="colagem-autoral"] .site-footer nav {

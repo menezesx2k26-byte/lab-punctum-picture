@@ -49,7 +49,7 @@ export default async function ServicePage({ params }: PageProps) {
   });
 
   return (
-    <SiteThemeRoot config={config}>
+    <SiteThemeRoot config={config} presentation="collage-cinema">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -107,7 +107,7 @@ export default async function ServicePage({ params }: PageProps) {
               <Link href="/portfolio">Ver portfólio completo</Link>
             </div>
             {model.albums.length > 0 ? (
-              <PortfolioGrid albums={model.albums} />
+              <PortfolioGrid albums={model.albums} cinematic={config.identity.sourcePresetId === "colagem-autoral"} />
             ) : (
               <p className="service-empty-copy">
                 Novas histórias estão a caminho. Converse com Maria sobre sua ideia.
